@@ -67,10 +67,10 @@ TM1637Display::TM1637Display(uint8_t pinClk, uint8_t pinDIO, unsigned int bitDel
 
 	// Set the pin direction and default value.
 	// Both pins are set as inputs, allowing the pull-up resistors to pull them up
-    pinMode(m_pinClk, INPUT);
-    pinMode(m_pinDIO,INPUT);
-	digitalWrite(m_pinClk, LOW);
-	digitalWrite(m_pinDIO, LOW);
+    pinMode(m_pinClk, OUTPUT);
+    pinMode(m_pinDIO,OUTPUT);
+//	digitalWrite(m_pinClk, LOW);
+//	digitalWrite(m_pinDIO, LOW);
 }
 
 void TM1637Display::setBrightness(uint8_t brightness, bool on)
@@ -168,11 +168,11 @@ void TM1637Display::showNumberBaseEx(int8_t base, uint16_t num, uint8_t dots, bo
 			num /= base;
 		}
     }
-	
-	if(dots != 0)
-	{
-		showDots(dots, digits);
-	}
+		
+		if(dots != 0)
+		{
+			showDots(dots, digits);
+		}
     
     setSegments(digits, length, pos);
 }
@@ -184,17 +184,21 @@ void TM1637Display::bitDelay()
 
 void TM1637Display::start()
 {
-  pinMode(m_pinDIO, OUTPUT);
+  //pinMode(m_pinDIO, OUTPUT);
+  digitalWrite(m_pinDIO, LOW);
   bitDelay();
 }
 
 void TM1637Display::stop()
 {
-	pinMode(m_pinDIO, OUTPUT);
+	//pinMode(m_pinDIO, OUTPUT);
+    digitalWrite(m_pinDIO, LOW);
 	bitDelay();
-	pinMode(m_pinClk, INPUT);
+	//pinMode(m_pinClk, INPUT);
+    digitalWrite(m_pinClk, HIGH);
 	bitDelay();
-	pinMode(m_pinDIO, INPUT);
+	//pinMode(m_pinDIO, INPUT);
+    digitalWrite(m_pinDIO, HIGH);
 	bitDelay();
 }
 
@@ -205,39 +209,49 @@ bool TM1637Display::writeByte(uint8_t b)
   // 8 Data Bits
   for(uint8_t i = 0; i < 8; i++) {
     // CLK low
-    pinMode(m_pinClk, OUTPUT);
+    //pinMode(m_pinClk, OUTPUT);
+    digitalWrite(m_pinClk, LOW);
     bitDelay();
 
 	// Set data bit
     if (data & 0x01)
-      pinMode(m_pinDIO, INPUT);
+      //pinMode(m_pinDIO, INPUT);
+      digitalWrite(m_pinDIO, HIGH);
     else
-      pinMode(m_pinDIO, OUTPUT);
+      //pinMode(m_pinDIO, OUTPUT);
+      digitalWrite(m_pinDIO, LOW);
 
     bitDelay();
 
 	// CLK high
-    pinMode(m_pinClk, INPUT);
+    //pinMode(m_pinClk, INPUT);
+    digitalWrite(m_pinClk, HIGH);
     bitDelay();
     data = data >> 1;
   }
 
   // Wait for acknowledge
   // CLK to zero
-  pinMode(m_pinClk, OUTPUT);
-  pinMode(m_pinDIO, INPUT);
+  //pinMode(m_pinClk, OUTPUT);
+  digitalWrite(m_pinClk, LOW);
+  //pinMode(m_pinDIO, INPUT);
+  digitalWrite(m_pinDIO, HIGH);
   bitDelay();
 
   // CLK to high
-  pinMode(m_pinClk, INPUT);
+  //pinMode(m_pinClk, INPUT);
+  digitalWrite(m_pinClk, HIGH);
   bitDelay();
+  pinMode(m_pinDIO, INPUT);
   uint8_t ack = digitalRead(m_pinDIO);
   if (ack == 0)
     pinMode(m_pinDIO, OUTPUT);
+  pinMode(m_pinDIO,OUTPUT);
 
 
   bitDelay();
-  pinMode(m_pinClk, OUTPUT);
+  //pinMode(m_pinClk, OUTPUT);
+  digitalWrite(m_pinClk, LOW);
   bitDelay();
 
   return ack;
